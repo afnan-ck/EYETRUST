@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyeTrust Project Documentation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: #f4f7f6;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h1,
+        h2 {
+            color: #4a47a3;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .diagram-container {
+            text-align: center;
+            margin: 30px 0;
+            border: 1px solid #eee;
+            padding: 20px;
+            border-radius: 5px;
+            background: #fafafa;
+        }
+
+        .diagram-container img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+
+        .download-btn {
+            display: inline-block;
+            background-color: #4a47a3;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: #363481;
+        }
+
+        .requirement-list {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        .requirement-list li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .requirement-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4a47a3;
+            font-weight: bold;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: #777;
+        }
+
+        @media print {
+            .download-btn {
+                display: none;
+            }
+
+            body {
+                background-color: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Project Documentation: EyeTrust</h1>
+
+        <section id="er-diagram">
+            <h2>1. Entity-Relationship (E-R) Diagram</h2>
+            <p>The following diagram illustrates the logical data structure of the EyeTrust ecosystem using Chen
+                notation.</p>
+            <div class="diagram-container">
+                <img src="er_diagram.png" alt="E-R Diagram">
+                <br>
+                <a href="er_diagram.png" download="EyeTrust_ER_Diagram.png" class="download-btn">Download Image
+                    (PNG)</a>
+            </div>
+        </section>
+
+        <section id="environmental-details">
+            <h2>2. Environmental Details</h2>
+            <h3>Software Requirements</h3>
+            <ul class="requirement-list">
+                <li><strong>Backend:</strong> Python 3.9+, Flask, MySQL 8.0+, SQLAlchemy</li>
+                <li><strong>Frontend:</strong> Flutter SDK ^3.0.0, Dart 3.x</li>
+                <li><strong>AI/ML:</strong> TextBlob (NLP), Rembg (Image CV)</li>
+            </ul>
+
+            <h3>Hardware Requirements</h3>
+            <ul class="requirement-list">
+                <li><strong>Dev Machine:</strong> Quad-core i5/Ryzen 5, 8GB+ RAM, 50GB SSD</li>
+                <li><strong>Production:</strong> 2 vCPUs, 4GB RAM, 20GB Scalable Storage</li>
+            </ul>
+        </section>
+
+        <div class="footer">
+            <p>© 2026 EyeTrust System Documentation | Generated for Academic Submission</p>
+        </div>
+    </div>
+</body>
+
+</html>

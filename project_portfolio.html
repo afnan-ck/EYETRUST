@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EyeTrust - Project Master Portfolio</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+    <style>
+        :root {
+            --primary: #4a47a3;
+            --secondary: #706fd3;
+            --bg: #f8f9fa;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            background: var(--bg);
+        }
+
+        /* Sidebar */
+        nav {
+            width: 280px;
+            height: 100vh;
+            background: #fff;
+            position: fixed;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        nav h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        nav li {
+            margin-bottom: 12px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #636e72;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            margin-left: 280px;
+            padding: 60px;
+            background: #fff;
+            min-height: 100vh;
+        }
+
+        .section {
+            margin-bottom: 80px;
+            page-break-after: always;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: var(--secondary);
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+
+        h3 {
+            color: var(--text);
+            margin-top: 30px;
+        }
+
+        /* UI Components */
+        .diagram-box {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .diagram-box img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+        }
+
+        .info-box {
+            background: #eef2ff;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 20px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th,
+        td {
+            border: 1px solid #dfe6e9;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f2f6;
+        }
+
+        pre {
+            background: #2d3436;
+            color: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+        }
+
+        /* Floating Actions */
+        .actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-print {
+            background: #00b894;
+        }
+
+        .btn-dl {
+            background: var(--primary);
+        }
+
+        @media print {
+
+            nav,
+            .actions {
+                display: none;
+            }
+
+            main {
+                margin-left: 0;
+                padding: 0;
+            }
+
+            .section {
+                page-break-inside: avoid;
+            }
+
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav>
+        <h2>Project Portfolio</h2>
+        <ul>
+            <li><a href="#ch1">1. Introduction</a></li>
+            <li><a href="#ch2">2. System Design (DFD)</a></li>
+            <li><a href="#ch3">3. UML & Logic Flow</a></li>
+            <li><a href="#ch4">4. E-R Diagram</a></li>
+            <li><a href="#ch5">5. Database Schema</a></li>
+            <li><a href="#ch6">6. Environmental Details</a></li>
+            <li><a href="#ch7">7. System Testing</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <h1>EyeTrust: Project Master Portfolio</h1>
+        <p class="info-box">This document contains the complete architectural and technical specifications for the
+            EyeTrust system. Use the buttons at the bottom-right to download diagrams or print this entire report as a
+            PDF.</p>
+
+        <!-- Chapter 1: Introduction -->
+        <section id="ch1" class="section">
+            <h2>1. Introduction</h2>
+            <p><strong>EyeTrust</strong> is an innovative affiliate marketing and product review ecosystem designed to
+                bridge the gap between consumers and affiliate programs through a transparent, high-integrity platform.
+                Unlike traditional review sites, EyeTrust focuses on "Smart Links" and user credibility to ensure that
+                reviews are genuine and rewarding for both the reviewer and the reader.</p>
+            <h3>Core Contributions:</h3>
+            <ul>
+                <li><strong>Automated Moderation:</strong> AI-driven engine for quality assessment.</li>
+                <li><strong>Dynamic Credibility:</strong> Reputation system based on community feedback.</li>
+                <li><strong>Secure Dual-Auth:</strong> Unified OTP and Email verification flow.</li>
+            </ul>
+        </section>
+
+        <!-- Chapter 2: System Design (DFD) -->
+        <section id="ch2" class="section">
+            <h2>2. Data Flow Diagrams (DFD)</h2>
+            <h3>Level 0: Context Diagram</h3>
+            <div class="diagram-box">
+                <pre class="mermaid">
+                graph LR
+                    Admin[Admin] <==>|Manage| S((EyeTrust System))
+                    User[User] <==>|Reviews| S
+                    Net[Affiliate Networks] <==>|Traffic| S
+                    S <==>|Store| DB[(Central Database)]
+                </pre>
+            </div>
+            <h3>Level 1: System Decomposition</h3>
+            <div class="diagram-box">
+                <pre class="mermaid">
+                graph LR
+                    U[User] --> P1((1.0 Auth))
+                    U --> P2((2.0 Reviews))
+                    U --> P3((3.0 Profiles))
+                    P1 <--> D1[(Auth DB)]
+                    P2 <--> D2[(Review DB)]
+                    P3 <--> D3[(User DB)]
+                </pre>
+            </div>
+        </section>
+
+        <!-- Chapter 3: UML & Logic Flow -->
+        <section id="ch3" class="section">
+            <h2>3. UML & User Journey</h2>
+            <h3>UML Class Diagram</h3>
+            <div class="diagram-box">
+                <pre class="mermaid">
+                classDiagram
+                    User "1" --> "*" Review : Writes
+                    User "1" --> "*" Comment : Posts
+                    Review "1" --> "*" Comment : Has
+                    class User { +int id, +string name, +float score }
+                </pre>
+            </div>
+            <h3>Post Review Flowchart</h3>
+            <div class="diagram-box">
+                <pre class="mermaid">
+                flowchart TD
+                    Start --> Login{Logged In?}
+                    Login -- Yes --> Input[Review Details]
+                    Input --> AI[AI Moderation]
+                    AI -- Pass --> Save[(Save DB)]
+                    Save --> End
+                </pre>
+            </div>
+        </section>
+
+        <!-- Chapter 4: E-R Diagram -->
+        <section id="ch4" class="section">
+            <h2>4. Entity-Relationship (E-R) Diagram</h2>
+            <p>Logical model of the EyeTrust database using textbook Chen notation.</p>
+            <div class="diagram-box">
+                <img src="er_diagram.png" alt="ER Diagram">
+                <br><br>
+                <a href="er_diagram.png" download class="btn btn-dl" style="display:inline-flex;">Download PNG</a>
+            </div>
+        </section>
+
+        <!-- Chapter 5: Database Schema -->
+        <section id="ch5" class="section">
+            <h2>5. Database Tables</h2>
+            <h3>Users Table</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Constraint</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>INT</td>
+                    <td>Primary Key</td>
+                </tr>
+                <tr>
+                    <td>email</td>
+                    <td>VARCHAR(120)</td>
+                    <td>Unique</td>
+                </tr>
+                <tr>
+                    <td>display_name</td>
+                    <td>VARCHAR(100)</td>
+                    <td>Not Null</td>
+                </tr>
+                <tr>
+                    <td>credibility_score</td>
+                    <td>INT</td>
+                    <td>Default 50</td>
+                </tr>
+            </table>
+            <h3>Reviews Table</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Constraint</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>INT</td>
+                    <td>Primary Key</td>
+                </tr>
+                <tr>
+                    <td>user_id</td>
+                    <td>INT</td>
+                    <td>Foreign Key</td>
+                </tr>
+                <tr>
+                    <td>text</td>
+                    <td>TEXT</td>
+                    <td>Not Null</td>
+                </tr>
+                <tr>
+                    <td>rating</td>
+                    <td>FLOAT</td>
+                    <td>1.0 - 5.0</td>
+                </tr>
+            </table>
+        </section>
+
+        <!-- Chapter 6: Environmental Details -->
+        <section id="ch6" class="section">
+            <h2>6. Implementation Environment</h2>
+            <h3>Software Requirements</h3>
+            <ul>
+                <li><strong>Backend:</strong> Python 3.9, Flask, MySQL 8.0</li>
+                <li><strong>Frontend:</strong> Flutter SDK 3.x, Dart 3.x</li>
+                <li><strong>AI Tools:</strong> TextBlob, Rembg</li>
+            </ul>
+            <h3>Hardware Requirements</h3>
+            <ul>
+                <li><strong>Dev:</strong> Quad-core CPU, 8GB+ RAM, SSD</li>
+                <li><strong>Prod:</strong> 2 vCPU, 4GB RAM</li>
+            </ul>
+        </section>
+
+        <!-- Chapter 7: System Testing -->
+        <section id="ch7" class="section">
+            <h2>7. System Testing</h2>
+            <h3>White-Box Testing</h3>
+            <p>Conducted using the <code>unittest</code> framework for backend logic, specifically targeting the
+                <code>ReviewModerator</code> and <code>OTP</code> logic.</p>
+            <h3>Black-Box Testing</h3>
+            <ul>
+                <li><strong>User Registration:</strong> Verified both Email and OTP flows.</li>
+                <li><strong>Affiliate Tracking:</strong> Confirmed <code>LinkClick</code> logging on user interaction.
+                </li>
+            </ul>
+            <div class="info-box">
+                <strong>Result:</strong> The testing phase confirmed the system is robust, secure, and ready for
+                deployment.
+            </div>
+        </section>
+    </main>
+
+    <div class="actions">
+        <button onclick="window.print()" class="btn btn-print">Print to PDF</button>
+        <a href="er_diagram.png" download="EyeTrust_ER.png" class="btn btn-dl">Download ER Diagram</a>
+    </div>
+</body>
+
+</html>

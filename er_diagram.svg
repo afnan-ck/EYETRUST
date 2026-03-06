@@ -1,0 +1,111 @@
+<svg width="1000" height="700" xmlns="http://www.w3.org/2000/svg">
+  <!-- Styles -->
+  <style>
+    .entity { fill: #f0f0ff; stroke: #8a88b8; stroke-width: 2; }
+    .attribute { fill: #f5f5ff; stroke: #8a88b8; stroke-width: 1; }
+    .relationship { fill: #f5f5ff; stroke: #8a88b8; stroke-width: 1.5; }
+    .text { font-family: 'Segoe UI', Arial, sans-serif; font-size: 14px; fill: #444; text-anchor: middle; }
+    .line { stroke: #444; stroke-width: 1.5; }
+  </style>
+
+  <!-- User Attributes -->
+  <ellipse cx="370" cy="50" rx="35" ry="20" class="attribute" />
+  <text x="370" y="55" class="text" font-size="12">id</text>
+  <line x1="370" y1="70" x2="500" y2="100" class="line" />
+
+  <ellipse cx="450" cy="50" rx="55" ry="20" class="attribute" />
+  <text x="450" y="55" class="text" font-size="12">display_name</text>
+  <line x1="450" y1="70" x2="500" y2="100" class="line" />
+
+  <ellipse cx="560" cy="50" rx="45" ry="20" class="attribute" />
+  <text x="560" y="55" class="text" font-size="12">email</text>
+  <line x1="560" y1="70" x2="500" y2="100" class="line" />
+
+  <ellipse cx="680" cy="50" rx="65" ry="20" class="attribute" />
+  <text x="680" y="55" class="text" font-size="12">credibility_score</text>
+  <line x1="680" y1="70" x2="500" y2="100" class="line" />
+
+  <!-- User Entity -->
+  <rect x="450" y="100" width="100" height="40" class="entity" />
+  <text x="500" y="125" class="text" font-weight="bold">User</text>
+
+  <!-- Writes Relationship -->
+  <polygon points="750,150 800,120 850,150 800,180" class="relationship" />
+  <text x="800" y="155" class="text">Writes</text>
+  <line x1="550" y1="120" x2="800" y2="120" class="line" />
+  <text x="565" y="115" class="text" font-size="12">1</text>
+  <line x1="800" y1="180" x2="800" y2="250" class="line" />
+  <text x="810" y="240" class="text" font-size="12">N</text>
+
+  <!-- Review Entity -->
+  <rect x="750" y="250" width="100" height="40" class="entity" />
+  <text x="800" y="275" class="text" font-weight="bold">Review</text>
+
+  <!-- Review Attributes -->
+  <ellipse cx="680" cy="230" rx="35" ry="20" class="attribute" />
+  <text x="680" y="235" class="text" font-size="12">id</text>
+  <line x1="680" y1="250" x2="750" y2="270" class="line" />
+
+  <ellipse cx="780" cy="200" rx="45" ry="20" class="attribute" />
+  <text x="780" y="205" class="text" font-size="12">text</text>
+  <line x1="780" y1="220" x2="780" y2="250" class="line" />
+
+  <ellipse cx="880" cy="200" rx="45" ry="20" class="attribute" />
+  <text x="880" y="205" class="text" font-size="12">rating</text>
+  <line x1="880" y1="220" x2="850" y2="250" class="line" />
+
+  <ellipse cx="940" cy="270" rx="55" ry="20" class="attribute" />
+  <text x="940" y="275" class="text" font-size="12">product_link</text>
+  <line x1="885" y1="270" x2="850" y2="270" class="line" />
+
+  <!-- Has Relationship -->
+  <polygon points="750,450 800,420 850,450 800,480" class="relationship" />
+  <text x="800" y="455" class="text">Has</text>
+  <line x1="800" y1="290" x2="800" y2="420" class="line" />
+  <text x="810" y="305" class="text" font-size="12">1</text>
+  <line x1="800" y1="480" x2="550" y2="600" class="line" />
+  <text x="565" y="605" class="text" font-size="12">N</text>
+
+  <!-- Comment Entity -->
+  <rect x="450" y="580" width="100" height="40" class="entity" />
+  <text x="500" y="605" class="text" font-weight="bold">Comment</text>
+
+  <!-- Comment Attributes -->
+  <ellipse cx="370" cy="550" rx="35" ry="20" class="attribute" />
+  <text x="370" y="555" class="text" font-size="12">id</text>
+  <line x1="370" y1="570" x2="450" y2="590" class="line" />
+
+  <ellipse cx="450" cy="540" rx="45" ry="20" class="attribute" />
+  <text x="450" y="545" class="text" font-size="12">text</text>
+  <line x1="450" y1="560" x2="500" y2="580" class="line" />
+
+  <!-- Posts Relationship -->
+  <polygon points="450,450 500,420 550,450 500,480" class="relationship" />
+  <text x="500" y="455" class="text">Posts</text>
+  <line x1="500" y1="140" x2="500" y2="420" class="line" />
+  <text x="510" y="155" class="text" font-size="12">1</text>
+  <line x1="500" y1="480" x2="500" y2="580" class="line" />
+  <text x="515" y="570" class="text" font-size="12">N</text>
+
+  <!-- Earns Relationship -->
+  <polygon points="450,250 500,220 550,250 500,280" class="relationship" />
+  <text x="500" y="255" class="text">Earns</text>
+  <line x1="500" y1="140" x2="500" y2="220" class="line" />
+  <text x="510" y="155" class="text" font-size="12">1</text>
+  <line x1="500" y1="280" x2="500" y2="350" class="line" />
+  <text x="510" y="340" class="text" font-size="12">N</text>
+
+  <!-- Transaction Entity -->
+  <rect x="450" y="350" width="100" height="40" class="entity" />
+  <text x="500" y="375" class="text" font-weight="bold">Transaction</text>
+
+  <!-- Transaction Attributes -->
+  <ellipse cx="370" cy="330" rx="35" ry="20" class="attribute" />
+  <text x="370" y="335" class="text" font-size="12">id</text>
+  <line x1="370" y1="350" x2="450" y2="370" class="line" />
+
+  <ellipse cx="450" cy="310" rx="45" ry="20" class="attribute" />
+  <text x="450" y="315" class="text" font-size="12">amount</text>
+  <line x1="450" y1="330" x2="500" y2="350" class="line" />
+
+</svg>

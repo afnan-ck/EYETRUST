@@ -1,0 +1,340 @@
+import os
+from flask import Flask, request, jsonify, abort
+from flask_cors import CORS
+from model import CredibilityModel
+from data import USER_DATA
+
+API_KEY = os.getenv('API_KEY', 'testkey')
+
+app = Flask(__name__)
+
+# Configure CORS to allow requests from Flutter Web development server
+# In production, replace '*' with specific origins
+CORS(app, resources={
+    r"/api/*": {
+        "origins": "*",  # Allow all origins during development
+        "methods": ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+        "allow_headers": ["Content-Type", "Authorization", "X-API-KEY"]
+    }
+})
+
+model = CredibilityModel()
+
+# Error handlers to ensure JSON responses
+@app.errorhandler(400)
+def bad_request(e):
+    return jsonify({'message': str(e.description) if e.description else 'Bad Request'}), 400
+
+@app.errorhandler(401)
+def unauthorized(e):
+    return jsonify({'message': 'Unauthorized'}), 401
+
+@app.errorhandler(404)
+def not_found(e):
+    return jsonify({'message': 'Not Found'}), 404
+
+@app.errorhandler(409)
+def conflict(e):
+    return jsonify({'message': str(e.description) if e.description else 'Conflict'}), 409
+
+@app.errorhandler(500)
+def internal_error(e):
+    return jsonify({'message': 'Internal Server Error'}), 500
+
+def authorize():
+    key = request.headers.get('X-API-KEY')
+    if key != API_KEY:
+        abort(401)
+
+def verify_jwt():
+    """Extract and verify JWT token from Authorization header"""
+    auth_header = request.headers.get('Authorization')
+    if not auth_header or not auth_header.startswith('Bearer '):
+        abort(401, description='Missing or invalid authorization header')
+    
+    token = auth_header.split(' ')[1]
+    try:
+        import jwt
+        secret = os.getenv('JWT_SECRET', 'secret')
+        abort(400, description="Missing review text")
+        
+    text = data['text']
+    user_id = data.get('user_id') # Optional for now
+    
+    # Moderate the review
+    from moderator import ReviewModerator
+    moderator = ReviewModerator()
+    result = moderator.analyze(text)
+    
+    if not result['approved']:
+        return jsonify({
+            'status': 'rejected',
+            'score': result['score'],
+            'feedback': result['feedback']
+        }), 400
+        
+    # Affiliate Logic
+    product_link = data.get('product_link')
+    affiliate_tag = data.get('affiliate_tag')
+    
+    # Basic URL validation (very simple for demo)
+    if product_link and not (product_link.startswith('http://') or product_link.startswith('https://')):
+        abort(400, description="Invalid product link")
+
+    from data import REVIEWS, APP_AFFILIATE_TAG
+    import time
+    
+    user = USER_DATA.get(user_id)
+    is_associate = user.get('is_affiliate_associate', False) if user else False
+    
+    final_tag = APP_AFFILIATE_TAG
+    link_type = 'APP_REWARD'
+    
+    if is_associate and affiliate_tag:
+        # Sanitize tag (simple alphanumeric check)
+        if affiliate_tag.isalnum():
+            final_tag = affiliate_tag
+            link_type = 'USER_DIRECT'
+    
+    # Save review (mock)
+    review_id = len(REVIEWS) + 1
+    REVIEWS[review_id] = {
+        'id': review_id,
+        'user_id': user_id,
+        'text': text,
+        'product_link': product_link,
+        'affiliate_tag': final_tag,
+        'link_type': link_type,
+        'score': result['score']
+    }
+
+    return jsonify({
+        'status': 'approved',
+        'score': result['score'],
+        'review_id': review_id,
+        'link_type': link_type,
+        'message': 'Review submitted successfully'
+    })
+
+@app.route('/api/reviews/redirect/<int:review_id>', methods=['GET'])
+def redirect_to_product(review_id):
+    from data import REVIEWS, LINK_CLICKS
+    import time
+    from flask import redirect
+    
+    review = REVIEWS.get(review_id)
+    if not review or not review.get('product_link'):
+        abort(404)
+        
+    # Log click
+    LINK_CLICKS.append({
+        'review_id': review_id,
+        'timestamp': time.time(),
+        'ip': request.remote_addr,
+        'link_type': review['link_type']
+    })
+    
+    # Construct redirect URL
+    product_link = review['product_link']
+    tag = review['affiliate_tag']
+    
+    # Simple query param append (robust implementation would parse URL)
+    separator = '&' if '?' in product_link else '?'
+    final_url = f"{product_link}{separator}tag={tag}"
+    
+    return redirect(final_url, code=302)
+
+@app.route('/api/auth/login', methods=['POST'])
+def login_user():
+    data = request.get_json()
+    if not data:
+        abort(400, description='Missing JSON body')
+        
+    email = data.get('email')
+    password = data.get('password')
+    
+    if not email or not password:
+        abort(400, description='Email and password are required')
+        
+    # Find user
+    user = None
+    user_id = None
+    for uid, u in USER_DATA.items():
+        if u.get('email') == email:
+            user = u
+            user_id = uid
+            break
+            
+    if not user:
+        abort(401, description='Invalid email or password')
+        
+    # Verify password
+    import bcrypt
+    # In a real app, we would check hash. For this mock/demo where we might have manually added users without hashes, 
+    # we'll be lenient or assume hash. 
+    # But wait, our register hashes it. So we should check hash.
+    # If manually added in data.py, they might not be hashed properly or at all.
+    # Let's check if it looks like a hash or just plain text for the mock data.
+    stored_hash = user.get('password_hash', '')
+    
+    # Simple check: if it matches plain text (for mock data convenience) OR if bcrypt verifies it
+    password_valid = False
+    if stored_hash == password: # Plain text match (for mock users)
+        password_valid = True
+    else:
+        try:
+            if bcrypt.checkpw(password.encode('utf-8'), stored_hash.encode('utf-8')):
+                password_valid = True
+        except ValueError:
+            pass # Invalid salt or hash format
+            
+    if not password_valid:
+        abort(401, description='Invalid email or password')
+        
+    # Generate JWT
+    import jwt
+    secret = os.getenv('JWT_SECRET', 'secret')
+    token = jwt.encode({'user_id': user_id, 'email': email}, secret, algorithm='HS256')
+    
+    return jsonify({'message': 'Login successful', 'token': token}), 200
+
+@app.route('/api/reviews', methods=['GET'])
+def get_reviews():
+    # Pagination
+    page = request.args.get('page', 1, type=int)
+    limit = request.args.get('limit', 10, type=int)
+    
+    # Convert dict to list and sort by ID (descending - newest first)
+    from data import REVIEWS
+    all_reviews = sorted(REVIEWS.values(), key=lambda x: x['id'], reverse=True)
+    
+    # Slice
+    start = (page - 1) * limit
+    end = start + limit
+    sliced_reviews = all_reviews[start:end]
+    
+    # Enrich with author data
+    results = []
+    for r in sliced_reviews:
+        author = USER_DATA.get(r['user_id'])
+        results.append({
+            'id': r['id'],
+            'title': r.get('title', 'Review'), # Default title if missing
+            'text': r['text'],
+            'score': r['score'],
+            'author_name': author['display_name'] if author else 'Unknown',
+            'author_id': r['user_id'],
+            'author_credibility_score': author.get('credibility_score') if author else None,
+            'rating': r.get('rating', 5.0), # Default rating
+            'product_name': r.get('product_name', 'Product'),
+            'timestamp': r.get('timestamp', 0),
+            'helpful_count': r.get('helpful_count', 0),
+            'not_helpful_count': r.get('not_helpful_count', 0),
+            'comment_count': r.get('comment_count', 0),
+        })
+        
+    return jsonify(results)
+
+@app.route('/api/auth/register', methods=['POST'])
+def register_user():
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    # VERBOSE LOGGING - FOR DEBUGGING ONLY (Comment out in production)
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    print('\n' + '='*80)
+    print(' REGISTRATION REQUEST RECEIVED')
+    print('='*80)
+    
+    # Log request headers
+    print(' Request Headers:')
+    for key, value in request.headers:
+        print(f'   {key}: {value}')
+    
+    # Log raw request data
+    raw_data = request.get_data(as_text=True)
+    print(f'\n Raw Request Body:\n{raw_data}')
+    
+    # Log content type
+    print(f'\n Content-Type: {request.content_type}')
+    # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    
+    # Parse JSON
+    data = request.get_json()
+    
+    # Log parsed JSON
+    print(f'\n Parsed JSON Data: {data}')
+    
+    # Validate JSON body exists
+    if not data:
+        print(' ERROR: Missing JSON body')
+        print('='*80 + '\n')
+        abort(400, description='Missing JSON body')
+    
+    # Extract fields
+    email = data.get('email')
+    password = data.get('password')
+    display_name = data.get('display_name')  # Optional field from Flutter
+    
+    print(f'\n Extracted Fields:')
+    print(f'   Email: {email}')
+    print(f'   Password: {"*" * len(password) if password else None}')
+    print(f'   Display Name: {display_name}')
+    
+    # Validate required fields
+    if not email or not password:
+        print(' ERROR: Email and password are required')
+        print('='*80 + '\n')
+        abort(400, description='Email and password are required')
+    
+    print(' Required fields validated')
+    
+    # Check for existing email
+    print(f'\n Checking for existing user with email: {email}')
+    for uid, u in USER_DATA.items():
+        if u.get('email') == email:
+            print(f' ERROR: User already exists with email: {email}')
+            print('='*80 + '\n')
+            abort(409, description='User already exists')
+    
+    print(' Email is unique')
+    
+    # Hash password
+    print('\n Hashing password with bcrypt...')
+    import bcrypt
+    hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    print(' Password hashed successfully')
+    
+    # Create user entry
+    new_id = max(USER_DATA.keys(), default=0) + 1
+    print(f'\n Creating new user with ID: {new_id}')
+    
+    USER_DATA[new_id] = {
+        'email': email,
+        'password_hash': hashed.decode('utf-8'),
+        'display_name': display_name,  # Store display name
+        'upvotes': 0,
+        'downvotes': 0,
+        'purchase_verified': 0,
+        'flags': 0,
+        'is_affiliate_associate': False,
+    }
+    
+    print(f' User created in USER_DATA')
+    print(f'   Total users: {len(USER_DATA)}')
+    
+    # Generate JWT
+    print('\n Generating JWT token...')
+    import jwt
+    secret = os.getenv('JWT_SECRET', 'secret')
+    token = jwt.encode({'user_id': new_id, 'email': email}, secret, algorithm='HS256')
+    print(f' JWT token generated: {token[:20]}...')
+    
+    # Prepare response
+    response_data = {'message': 'User registered', 'token': token}
+    print(f'\n Response Data: {response_data}')
+    print(' Response Status: 201 Created')
+    print('='*80 + '\n')
+    
+    return jsonify(response_data), 201
+
+if __name__ == '__main__':
+    app.run(debug=True, port=3001)

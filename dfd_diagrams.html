@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Affiliate App - Design Documentation</title>
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true
+            }
+        });
+    </script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .diagram-container {
+            border: 1px solid #e0e0e0;
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            background-color: white;
+            page-break-inside: avoid;
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-top: 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        h3 {
+            color: #444;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+
+        .explanation {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .print-instruction {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 30px;
+            border: 1px solid #c8e6c9;
+            color: #2e7d32;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        .db-table-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            margin-top: 20px;
+            color: #444;
+            font-size: 1.1em;
+        }
+
+        @media print {
+            .print-instruction {
+                display: none;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .diagram-container {
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+        }
+
+        /* Center diagrams */
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="print-instruction">
+        <strong>How to save as PDF:</strong> Press <code>Ctrl + P</code> (Windows) or <code>Cmd + P</code> (Mac) and
+        select <strong>"Save as PDF"</strong> as the destination.
+    </div>
+
+    <h1>Affiliate App - Design Documentation</h1>
+
+    <!-- 1. INTRODUCTION SECTION -->
+    <div class="diagram-container">
+        <h2>1. Introduction & Report Overview</h2>
+        <h3>1.1 Report Overview</h3>
+        <p>This document serves as the comprehensive design documentation for the Affiliate App. It aggregates multiple
+            architectural views—data flow, class structure, user journeys, and database schema—into a single, cohesive
+            report.</p>
+
+        <h3>1.2 User Interface Layout</h3>
+        <p>The report is designed with the following principles:</p>
+        <ul>
+            <li><strong>Single-Column Layout:</strong> Optimized for easy reading and seamless vertical scrolling.</li>
+            <li><strong>Print Optimization:</strong> Diagrams are protected from page breaks, and instructional text is
+                automatically hidden when printing to PDF.</li>
+            <li><strong>Clean Typography:</strong> Uses system-native fonts for a professional and legible appearance.
+            </li>
+        </ul>
+
+        <h3>1.3 Report Structure</h3>
+        <p>The document is organized into the following sections:</p>
+        <ul>
+            <li><strong>2. Data Flow Diagrams (DFD):</strong> Visualizes how data moves through the system.</li>
+            <li><strong>3. UML Class Diagram:</strong> Details the code-level structure and relationships.</li>
+            <li><strong>4. Flowchart:</strong> Illustrates key user journeys and logic flows.</li>
+            <li><strong>5. Entity-Relationship (E-R) Diagram:</strong> Conceptual model of the database entities.</li>
+            <li><strong>6. Database Tables:</strong> Detailed schema specifications.</li>
+        </ul>
+    </div>
+
+    <!-- 2. DFD SECTION -->
+    <div class="diagram-container">
+        <h2>2. Data Flow Diagrams (DFD)</h2>
+
+        <h3>Level 0 DFD (Context Diagram)</h3>
+        <pre class="mermaid">
+        graph LR
+            %% Layout Direction: Left to Right
+            
+            %% Entities (Left Side)
+            subgraph Entities [External Entities]
+                direction TB
+                Admin[Admin]
+                User[User / Application]
+                AffiliateNet[Affiliate Networks]
+            end
+
+            %% Central System (Middle)
+            System((Affiliate Management<br/>System))
+
+            %% Data Store (Right Side)
+            Database[(Central Database)]
+
+            %% Connections
+            Admin <==>|Manage & Monitor| System
+            User <==>|Reviews & clicks| System
+            AffiliateNet <==>|Traffic & Conversions| System
+            
+            %% System to DB
+            System <==>|Store & Retrieve Data| Database
+        </pre>
+
+        <h3>Level 1 DFD (System Decomposition)</h3>
+        <pre class="mermaid">
+        graph LR
+            %% Layout Direction: Left to Right
+
+            %% Entities (Left)
+            Admin[Admin]
+            User[User]
+
+            %% Processes (Center Column - Bubbles)
+            P_Auth((1.0 Login & Auth))
+            P_Content((2.0 Manage Reviews))
+            P_Affiliate((3.0 Affiliate Engine))
+            P_Profile((4.0 User Profile))
+
+            %% Data Stores (Right Column)
+            DS_Auth[(Auth Data)]
+            DS_Reviews[(Review Data)]
+            DS_Trans[(Transactions)]
+            DS_User[(User Profiles)]
+
+            %% Flows - Admin
+            Admin --> P_Auth
+            Admin --> P_Content
+            
+            %% Flows - User
+            User --> P_Auth
+            User --> P_Content
+            User --> P_Affiliate
+            User --> P_Profile
+
+            %% Process <-> Data Store Interactions
+            P_Auth <--> DS_Auth
+            P_Content <--> DS_Reviews
+            P_Affiliate <--> DS_Trans
+            P_Profile <--> DS_User
+        </pre>
+    </div>
+
+    <!-- 3. UML CLASS DIAGRAM -->
+    <div class="diagram-container">
+        <h2>3. UML Class Diagram</h2>
+        <div class="explanation">
+            Structure of the data models and their relationships (One-to-Many).
+        </div>
+        <pre class="mermaid">
+        classDiagram
+            class User {
+                +Integer id
+                +String display_name
+                +String email
+                +String phone_number
+                +Float credibility_score
+                +Float rewards_balance
+                +Boolean is_admin
+            }
+
+            class Review {
+                +Integer id
+                +String title
+                +String text
+                +Float rating
+                +Float score
+                +String product_link
+                +Integer helpful_count
+            }
+
+            class Comment {
+                +Integer id
+                +String text
+                +Float timestamp
+            }
+
+            class LinkClick {
+                +Integer id
+                +String ip
+                +Boolean processed
+                +Boolean is_user_affiliate
+            }
+
+            class ReviewVote {
+                +Integer user_id
+                +Integer review_id
+                +String vote_type
+            }
+
+            User "1" --> "*" Review : Writes
+            User "1" --> "*" Comment : Writes
+            User "1" --> "*" ReviewVote : Casts
+            Review "1" --> "*" Comment : Has
+            Review "1" --> "*" ReviewVote : Has
+            Review "1" --> "*" LinkClick : Generates
+            User "1" --> "*" LinkClick : Clicks (Shopper)
+        </pre>
+    </div>
+
+    <!-- 4. FLOWCHART -->
+    <div class="diagram-container">
+        <h2>4. Flowchart (User Journey: Post Review)</h2>
+        <div class="explanation">
+            Step-by-step logic flow for posting a review, including AI moderation check.
+        </div>
+        <pre class="mermaid">
+        flowchart TD
+            Start([Start]) --> Login{User Logged In?}
+            Login -- No --> ScreenAuth[Auth Screen]
+            Login -- Yes --> ScreenPost[Post Review Screen]
+            
+            ScreenPost --> Input[Enter Title, Text, Link]
+            Input --> Upload[Upload Images/Video]
+            Upload --> Submit[Click Submit]
+            
+            Submit --> AI[AI Moderation Check]
+            AI -- Score < 0.3 --> Reject[Show Error: Low Quality]
+            Reject --> Input
+            
+            AI -- Score >= 0.3 --> SaveDB[(Save to Database)]
+            SaveDB --> Success[Show Success Message]
+            Success --> Feed[Redirect to Feed]
+            Feed --> End([End])
+        </pre>
+    </div>
+
+    <!-- 5. E-R DIAGRAM SECTION -->
+    <div class="diagram-container">
+        <h2>5. Entity-Relationship (E-R) Diagram</h2>
+        <div class="explanation">
+            Chen Notation showing Entities (Rectangles), Attributes (Ovals), and Relationships (Diamonds).
+        </div>
+        <pre class="mermaid">
+        flowchart TD
+            %% User Entity and Attributes
+            User[User]
+            U_ID([id]) --- User
+            U_Name([display_name]) --- User
+            U_Email([email]) --- User
+            U_Score([credibility_score]) --- User
+            
+            %% Review Entity and Attributes
+            Review[Review]
+            R_ID([id]) --- Review
+            R_Text([text]) --- Review
+            R_Rating([rating]) --- Review
+            R_Link([product_link]) --- Review
+            
+            %% Comment Entity
+            Comment[Comment]
+            C_ID([id]) --- Comment
+            C_Text([text]) --- Comment
+            
+            %% Relationships
+            User -- "1" --- Rel1{Writes}
+            Rel1 -- "N" --- Review
+            
+            User -- "1" --- Rel2{Posts}
+            Rel2 -- "N" --- Comment
+            
+            Review -- "1" --- Rel3{Has}
+            Rel3 -- "N" --- Comment
+            
+            %% Transaction Entity
+            Trans[Transaction]
+            T_ID([id]) --- Trans
+            T_Amt([amount]) --- Trans
+            
+            User -- "1" --- Rel4{Earns}
+            Rel4 -- "N" --- Trans
+        </pre>
+    </div>
+
+    <!-- 6. DATABASE TABLES SECTION -->
+    <div class="diagram-container">
+        <h2>6. Database Tables</h2>
+
+        <div class="db-table-title">1. Table Name: Users</div>
+        <table>
+            <tr>
+                <th>Item 1 (Field)</th>
+                <th>Item 2 (Type)</th>
+                <th>Item 3 (Key/Constraint)</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>int</td>
+                <td>primary key</td>
+            </tr>
+            <tr>
+                <td>email</td>
+                <td>var char</td>
+                <td>unique, (120)</td>
+            </tr>
+            <tr>
+                <td>phone_number</td>
+                <td>var char</td>
+                <td>unique, (20)</td>
+            </tr>
+            <tr>
+                <td>password_hash</td>
+                <td>var char</td>
+                <td>not null</td>
+            </tr>
+            <tr>
+                <td>display_name</td>
+                <td>var char</td>
+                <td>(100)</td>
+            </tr>
+            <tr>
+                <td>credibility_score</td>
+                <td>float</td>
+                <td>default 50</td>
+            </tr>
+            <tr>
+                <td>rewards_balance</td>
+                <td>float</td>
+                <td>default 0.0</td>
+            </tr>
+            <tr>
+                <td>is_admin</td>
+                <td>boolean</td>
+                <td>default false</td>
+            </tr>
+        </table>
+
+        <div class="db-table-title">2. Table Name: Reviews</div>
+        <table>
+            <tr>
+                <th>Item 1 (Field)</th>
+                <th>Item 2 (Type)</th>
+                <th>Item 3 (Key/Constraint)</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>int</td>
+                <td>primary key</td>
+            </tr>
+            <tr>
+                <td>user_id</td>
+                <td>int</td>
+                <td>foreign key (Users)</td>
+            </tr>
+            <tr>
+                <td>title</td>
+                <td>var char</td>
+                <td>(200)</td>
+            </tr>
+            <tr>
+                <td>text</td>
+                <td>text</td>
+                <td>not null</td>
+            </tr>
+            <tr>
+                <td>rating</td>
+                <td>float</td>
+                <td>not null</td>
+            </tr>
+            <tr>
+                <td>product_link</td>
+                <td>var char</td>
+                <td>(500)</td>
+            </tr>
+            <tr>
+                <td>helpful_count</td>
+                <td>int</td>
+                <td>default 0</td>
+            </tr>
+        </table>
+
+        <div class="db-table-title">3. Table Name: LinkClicks</div>
+        <table>
+            <tr>
+                <th>Item 1 (Field)</th>
+                <th>Item 2 (Type)</th>
+                <th>Item 3 (Key/Constraint)</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>int</td>
+                <td>primary key</td>
+            </tr>
+            <tr>
+                <td>review_id</td>
+                <td>int</td>
+                <td>foreign key (Reviews)</td>
+            </tr>
+            <tr>
+                <td>ip</td>
+                <td>var char</td>
+                <td>(45)</td>
+            </tr>
+            <tr>
+                <td>processed</td>
+                <td>boolean</td>
+                <td>default false</td>
+            </tr>
+        </table>
+
+        <div class="db-table-title">4. Table Name: RewardTransactions</div>
+        <table>
+            <tr>
+                <th>Item 1 (Field)</th>
+                <th>Item 2 (Type)</th>
+                <th>Item 3 (Key/Constraint)</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>int</td>
+                <td>primary key</td>
+            </tr>
+            <tr>
+                <td>user_id</td>
+                <td>int</td>
+                <td>foreign key (Users)</td>
+            </tr>
+            <tr>
+                <td>amount</td>
+                <td>float</td>
+                <td>not null</td>
+            </tr>
+            <tr>
+                <td>description</td>
+                <td>var char</td>
+                <td>(255)</td>
+            </tr>
+            <tr>
+                <td>timestamp</td>
+                <td>float</td>
+                <td>not null</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 7. DESIGN IMPLEMENTATION SECTION -->
+    <div class="diagram-container">
+        <h2>7. Design Implementation</h2>
+        <p>This chapter details the realization of the concepts and ideas developed earlier, including the tools used,
+            the module hierarchy, critical code segments, and problems encountered during implementation.</p>
+
+        <h3>7.1 Tools/Scripts for Implementation</h3>
+        <p>The system was implemented using the following technology stack:</p>
+        <ul>
+            <li><strong>Backend:</strong> Python, Flask (Web Framework), SQLAlchemy (ORM), TextBlob (AI Analysis).</li>
+            <li><strong>Frontend:</strong> Flutter (Cross-platform UI Toolkit), Dart (Language).</li>
+            <li><strong>Database:</strong> SQLite (Relational Database).</li>
+            <li><strong>Documentation:</strong> Mermaid.js (Diagrams as Code).</li>
+        </ul>
+
+        <h3>7.2 Module Hierarchy</h3>
+        <h4>Backend Structure</h4>
+        <ul>
+            <li><code>app.py</code>: The main entry point, handling application configuration, extensions setup, and
+                route registration.</li>
+            <li><code>db_models.py</code>: Defines the database schema using SQLAlchemy models (User, Review, Comment,
+                etc.).</li>
+            <li><code>moderator.py</code>: Encapsulates the logic for AI-based review analysis and scoring.</li>
+            <li><code>routes/</code>: (Logical grouping) API endpoints are defined directly in <code>app.py</code> for
+                simplicity in this iteration.</li>
+        </ul>
+
+        <h4>Frontend Structure</h4>
+        <ul>
+            <li><code>lib/main.dart</code>: The entry point for the Flutter application.</li>
+            <li><code>lib/screens/</code>: Contains all UI screens (e.g., <code>login_screen.dart</code>,
+                <code>home_screen.dart</code>, <code>post_review_screen.dart</code>).</li>
+            <li><code>lib/services/</code>: Handles communication with the backend API and data processing.</li>
+        </ul>
+
+        <h3>7.3 Coding</h3>
+        <p>Selected critical pieces of code that illustrate key monitoring and logic within the system:</p>
+
+        <h4>Feature 1: AI Content Moderation</h4>
+        <p>The <code>ReviewModerator</code> class in <code>backend/moderator.py</code> ensures content quality by
+            analyzing text sentiment, length, and repetition.</p>
+        <pre><code>
+class ReviewModerator:
+    def analyze(self, text: str) -> dict:
+        score = 1.0
+        feedback = []
+        
+        # 1. Word Count Check
+        word_count = len(text.split())
+        if word_count < 5:
+            score -= 0.8  # Penalize very short reviews
+            
+        # 2. Sentiment Analysis
+        blob = TextBlob(text)
+        if abs(blob.sentiment.polarity) > 0.8 and word_count < 15:
+            score -= 0.2  # Flag biased, short reviews
+            
+        # 3. Spam Detection (Repetition)
+        if re.search(r'(.)\1{3,}', text):
+            score -= 0.5
+            
+        return {'score': max(0.0, score), 'approved': score >= 0.3}
+        </code></pre>
+
+        <h4>Feature 2: Monetization Verification</h4>
+        <p>To ensure reliable reward tracking, a verification script <code>backend/verify_monetization.py</code> enables
+            automated testing of the earning logic.</p>
+        <pre><code>
+# Simulation of a reward transaction
+print("4. Simulating Reward Earning...")
+with app.app_context():
+    user = User.query.get(user_id)
+    if user:
+        user.rewards_balance += 50.0  # update balance
+        trans = RewardTransaction(user_id=user_id, amount=50.0, description="Test Reward")
+        db.session.add(trans)
+        db.session.commit()
+        </code></pre>
+
+        <h3>7.4 Problems Encountered</h3>
+        <ul>
+            <li><strong>Emulator Connectivity:</strong> The Android emulator could not initially connect to the Flask
+                backend running on <code>127.0.0.1</code>. This was resolved by using the special Android loopback
+                address <code>10.0.2.2</code> for API calls.</li>
+            <li><strong>Deep Linking Errors:</strong> Product links copied by users often led to "Page Not Found" errors
+                within the app's web view. We implemented a URL sanitizer to handle redirects and forced external
+                browser launching (<code>LaunchMode.externalApplication</code>) to resolve this.</li>
+            <li><strong>Asset Management:</strong> Onboarding images required transparent backgrounds for a polished
+                look. We used Python scripts with the <code>rembg</code> library to programmatically clean the assets.
+            </li>
+        </ul>
+    </div>
+
+</body>
+
+</html>

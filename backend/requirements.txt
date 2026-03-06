@@ -1,0 +1,12 @@
+flask
+flask-cors
+flask-sqlalchemy
+flask-migrate
+pymysql
+bcrypt
+pyjwt
+numpy
+scikit-learn
+textblob
+python-dotenv
+cryptography
